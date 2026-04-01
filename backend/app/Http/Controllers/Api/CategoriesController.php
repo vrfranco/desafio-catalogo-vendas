@@ -6,9 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\CategoryCollection;
 use App\Http\Resources\CategoryResource;
-use App\Models\Services\CategoriesService;
 use App\Services\CategoryService;
-use Illuminate\Http\Request;
 
 class CategoriesController extends Controller
 {
@@ -25,7 +23,9 @@ class CategoriesController extends Controller
 
         return new CategoryCollection($categories);
     }
-
+    /**
+     * Display the specified resource.
+     */
     public function show(int $id)
     {   
         $category = $this->service->getOne($id);
