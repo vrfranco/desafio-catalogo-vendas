@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use App\Contracts\Repositories\CategoryRepositoryInterface;
+use App\Contracts\Repositories\CategoryServiceInterface;
+use App\Repositories\CategoryRepository;
+use App\Services\CategoryService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +15,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            CategoryRepositoryInterface::class,
+            CategoryRepository::class,
+        );
+
+        $this->app->bind(
+            CategoryServiceInterface::class,
+            CategoryService::class,
+        );
     }
 
     /**
