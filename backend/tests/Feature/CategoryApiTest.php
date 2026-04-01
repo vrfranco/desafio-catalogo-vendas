@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 use App\Models\Category;
+use App\Models\User;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class CategoryApiTest extends TestCase
@@ -31,22 +33,54 @@ class CategoryApiTest extends TestCase
 
         $response = $this->get("/api/categories/{$category->id}");
 
-        $response->assertStatus(200);
+        $response->assertOk();
     }
     public function test_create_a_category_with_token(): void
     {
-        $category = Category::factory()->make();
+        Sanctum::actingAs(
+            User::factory()->create(),
+            ['*']
+        );
 
-        $response = $this->post("/api/categories/", $category->toArray());
+        $category = Category::factory()->make();        
+
+        $response = $this->post("/api/categories", $category->toArray());
+
+        $response->assertCreated();
+    }
+    public function test_delete_a_category_with_token(): void
+    {
+        Sanctum::actingAs(
+            User::factory()->create(),
+            ['*']
+        );
+
+        $category = Category::factory()->create();        
+
+        $response = $this->delete("/api/categories/{$category->id}");
 
         $response->assertStatus(200);
     }
-
-    public function test_delete_a_category_with_token(): void
-    {
-    }
-
     public function test_update_a_category_with_token(): void
     {
+        Sanctum::actingAs(
+            User::factory()->create(),
+            ['*']
+        );
+
+        $category = Category::factory()->create();
+
+        $newCategory = Category::factory()->make();
+
+        $response = $this->patch("/api/categories/{$category->id}", [
+            'name' => $newCategory->name
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson(['message' => 'Category updated']);
+
+        $changedCategory = Category::find($category->id);
+
+        $this->assertEquals($newCategory->name, $changedCategory->name);
     }
 }

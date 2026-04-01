@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\CategoryCollection;
 use App\Http\Resources\CategoryResource;
 use App\Models\Services\CategoriesService;
@@ -25,20 +26,19 @@ class CategoriesController extends Controller
         return new CategoryCollection($categories);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
+    public function show(int $id)
+    {   
+        $category = $this->service->getOne($id);
 
+        return new CategoryResource($category);
     }
 
     /**
-     * Display the specified resource.
+     * Store a newly created resource in storage.
      */
-    public function show(int $id)
-    {
-        $category = $this->service->getOne($id);
+    public function store(CategoryRequest $request)
+    {   
+        $category = $this->service->create($request->validated());
 
         return new CategoryResource($category);
     }
@@ -46,9 +46,11 @@ class CategoriesController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, int $id)
+    public function update(CategoryRequest $request, int $id)
     {
-        //
+        $this->service->update($id, $request->validated());
+
+        return response()->json(['message' => 'Category updated']);
     }
 
     /**
@@ -56,6 +58,8 @@ class CategoriesController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $this->service->delete($id);
+
+        return response()->json(['message' => 'Category deleted']);
     }
 }

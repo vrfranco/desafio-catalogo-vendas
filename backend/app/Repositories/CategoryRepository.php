@@ -11,20 +11,20 @@ class CategoryRepository implements CategoryRepositoryInterface
     {
         return Category::all();
     }
-    public function findById(int $id)
+    public function findById(int $id): ?Category
     {
         return Category::findOrFail($id);
     }
-    public function create(array $data)
+    public function create(array $data): ?Category
     {
         return Category::create($data);
     }
-    public function update(int $id, array $data)
+    public function update(int $id, array $data): bool
     {
-        throw new \Exception('Not implemented');
+        return Category::find($id)->updateOrFail($data);
     }
     public function delete(int $id): bool
     {
-        throw new \Exception('Not implemented');
+        return Category::destroy($id);
     }
 }
