@@ -3,7 +3,6 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\UserRepositoryInterface;
-use App\Models\Category;
 use App\Models\User;
 
 class UserRepository implements UserRepositoryInterface
