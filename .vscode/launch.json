@@ -1,0 +1,43 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        "/var/www": "${workspaceFolder}/backend"
+      }
+    },
+    {
+      "name": "PHPUnit Tests",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+          "/var/www": "${workspaceFolder}/backend"
+      },
+      "program": "${workspaceFolder}/backend/vendor/bin/phpunit",
+      "args": ["--coverage-text"],
+      "env": {
+          "XDEBUG_TRIGGER": "1"
+      }
+    },
+    {
+        "name": "Pest Tests",
+        "type": "php",
+        "request": "launch",
+        "port": 9003,
+        "pathMappings": {
+            "/var/www": "${workspaceFolder}/backend"
+        },
+        "program": "${workspaceFolder}/backend/vendor/bin/pest",
+        "args": ["--coverage"],
+        "env": {
+            "XDEBUG_MODE": "coverage",
+            "XDEBUG_TRIGGER": "1"
+        }
+    }
+  ]
+}

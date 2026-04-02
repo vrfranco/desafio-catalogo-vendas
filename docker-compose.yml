@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./backend:/var/www
+      - ./.docker/php/conf.d/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
     ports:
       - "8000:8000"
     depends_on:
@@ -12,7 +13,8 @@ services:
     networks:
       - catalogo_produtos
     command: php artisan serve --host=0.0.0.0 --port=8000
-
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
   frontend:
     build:
       context: ./frontend
