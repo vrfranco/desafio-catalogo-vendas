@@ -42,13 +42,40 @@ class CategoryServiceTest extends TestCase
 
     }
 
-    public function test_delete_a_category(): void 
+    public function test_delete_a_category(): void
     {
+        $mock = Mockery::mock(CategoryRepositoryInterface::class);
 
+        $id = 1;
+
+        $mock->shouldReceive('delete')
+            ->once()
+            ->with($id)
+            ->andReturn(true);
+
+        $service = new CategoryService($mock);
+
+        $result = $service->delete($id);
+
+        $this->assertTrue($result);
     }
 
     public function test_update_a_category(): void
     {
+        $mock = Mockery::mock(CategoryRepositoryInterface::class);
 
+        $id = 1;
+        $data = ['name' => 'Updated Name'];
+
+        $mock->shouldReceive('update')
+            ->once()
+            ->with($id, $data)
+            ->andReturn((object)['id' => $id, 'name' => 'Updated Name']);
+
+        $service = new CategoryService($mock);
+
+        $result = $service->update($id, $data);
+
+        $this->assertEquals('Updated Name', $result->name);
     }
 }
