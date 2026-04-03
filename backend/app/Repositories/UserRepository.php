@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\UserRepositoryInterface;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -13,6 +14,8 @@ class UserRepository implements UserRepositoryInterface
     }
     public function findUserByEmail(string $email): ?User
     {
-        return User::where('email', $email)->firstOrFail();
+        $user = User::where('email', $email)->first();
+        abort_if(!$user, 404, 'User not found');
+        return $user;
     }
 }
