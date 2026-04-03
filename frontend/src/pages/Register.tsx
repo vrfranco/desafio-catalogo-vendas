@@ -12,6 +12,7 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordConfirmed, setPasswordConfirmed] = useState('')
   const { mutate: register, isPending, isError, error } = useRegister()
   const navigate = useNavigate()
 
@@ -19,7 +20,7 @@ export default function Register() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    register({ name, email, password })
+    register({ name, email, password, password_confirmation: passwordConfirmed })
   }
 
   return (
@@ -90,6 +91,24 @@ export default function Register() {
             margin="normal"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <LockOutlinedIcon fontSize="small" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+          />
+          <TextField
+            label="Confirmação"
+            type="password"
+            fullWidth
+            margin="normal"
+            value={passwordConfirmed}
+            onChange={(e) => setPasswordConfirmed(e.target.value)}
             slotProps={{
               input: {
                 startAdornment: (

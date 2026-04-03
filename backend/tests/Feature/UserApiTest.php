@@ -67,13 +67,25 @@ class UserApiTest extends TestCase
         $response = $this->postJson("/api/register", [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password123',
+            'password' => '80d*M)#m03d92',
+            'password_confirmation' => '80d*M)#m03d92'
         ]);
 
         $response->assertCreated()
             ->assertJsonStructure([
                 'data' => ['id', 'name', 'email', 'token']
             ]);
+    }
+    public function test_failed_to_register_weak_password(): void
+    {
+        $response = $this->postJson("/api/register", [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'Pass@1234',
+            'password_confirmation' => 'Pass@1234'
+        ]);
+
+        $response->assertUnprocessable();
     }
 
     public function test_failed_to_register_with_user_with_same_email(): void
