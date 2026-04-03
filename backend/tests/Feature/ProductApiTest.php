@@ -23,7 +23,7 @@ class ProductApiTest extends TestCase
 
         $response->assertOk()
             ->assertJsonStructure([
-                'data' => [['id', 'name', 'description', 'price', 'image_url', 'category_id']],
+                'data' => [['id', 'name', 'price', 'image_url', 'category']],
                 'meta' => ['total', 'per_page', 'current_page', 'last_page'],
             ]);
     }
@@ -50,7 +50,7 @@ class ProductApiTest extends TestCase
 
         $response->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.category_id', $category->id);
+            ->assertJsonPath('data.0.category.id', $category->id);
     }
 
     // show
@@ -63,7 +63,7 @@ class ProductApiTest extends TestCase
 
         $response->assertOk()
             ->assertJsonStructure([
-                'data' => ['id', 'name', 'description', 'price', 'image_url', 'category_id'],
+                'data' => ['id', 'name', 'description', 'price', 'image_url', 'category'],
             ]);
     }
 
