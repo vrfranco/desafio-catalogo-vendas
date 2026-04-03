@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, Box, Button, CircularProgress, Grid, InputAdornment, TextField, Typography } from '@mui/material'
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
@@ -14,6 +14,8 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const { mutate: register, isPending, isError, error } = useRegister()
   const navigate = useNavigate()
+
+  useEffect(() => { document.title = 'Criar Conta — Catálogo de Produtos' }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()

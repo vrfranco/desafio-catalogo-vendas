@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardActionArea, CardContent, CardMedia, Chip, Grid, InputAdornment, Pagination, Skeleton, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardActionArea, CardContent, CardMedia, Chip, CircularProgress, Grid, InputAdornment, Pagination, Skeleton, Stack, TextField, Typography } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +6,7 @@ import { useCategories } from "../hooks/useCategories";
 import { useProducts } from "../hooks/useProducts";
 import useProductStore, { type Category, type Product } from "../store/productStore";
 import useAuthStore from "../store/authStore";
+import { useImport } from "../hooks/useImport";
 
 export function Products({category}: {category?: Category}) {
     const { data, isLoading: isProductLoading } = useProducts()
@@ -14,6 +15,7 @@ export function Products({category}: {category?: Category}) {
     const { isAuthenticated } = useAuthStore();
     const navigate = useNavigate()
     const searchRef = useRef<HTMLInputElement>(null)
+    const { mutate: importData, isPending: isImporting, isSuccess: importSuccess, isError: importError } = useImport()
 
     useEffect(() => {
         
@@ -30,7 +32,8 @@ export function Products({category}: {category?: Category}) {
         }
 
         setFilters({
-            category: category.id
+            category: category.id,
+            search: '',
         })
 
     }, [category]);
@@ -38,6 +41,10 @@ export function Products({category}: {category?: Category}) {
     const categories = categoriesData?.data ?? []
     const products = data?.data ?? []
     const meta = data?.meta
+
+    const hasActiveFilters = filters.search !== '' || filters.category !== null
+    const noResults = !isProductLoading && products.length === 0
+    const systemEmpty = noResults && !hasActiveFilters
 
     const changeToProduct = (product: Product) => {
 
@@ -49,10 +56,27 @@ export function Products({category}: {category?: Category}) {
 
         const CheckAuthentication = () => {
 
+            if (!systemEmpty) {
+                return <></>
+            }
+
             if (isAuthenticated) {
                 return (
-                    <Box display={'flex'} alignItems={'center'} justifyContent={'center'} gap={1}>
-                        <Button variant="contained" disableElevation onClick={() => {}}>Importar produtos e categorias</Button>
+                    <Box display={'flex'} flexDirection={'column'} alignItems={'center'} justifyContent={'center'} gap={2}>
+                        {importSuccess && (
+                            <Alert severity="success">Importação concluída com sucesso!</Alert>
+                        )}
+                        {importError && (
+                            <Alert severity="error">Erro ao importar. Tente novamente.</Alert>
+                        )}
+                        <Button
+                            variant="contained"
+                            disableElevation
+                            disabled={isImporting}
+                            onClick={() => importData()}
+                        >
+                            {isImporting ? <CircularProgress size={20} color="inherit" /> : 'Importar produtos e categorias'}
+                        </Button>
                     </Box>
                 )
             }
@@ -64,6 +88,15 @@ export function Products({category}: {category?: Category}) {
                 </>
             )
         }
+        
+        //Não há produtos cadastrados
+
+        if ((products.length>0 && !isProductLoading)
+            || (filters.search !== '' && isProductLoading)
+            || (filters.search !== '' && products.length==0)) {
+            return <></>
+        }
+
         return (
 
             <Box alignContent={'center'} display={'flex'} flexDirection={'column'}>
@@ -129,83 +162,97 @@ export function Products({category}: {category?: Category}) {
                 justifyContent: 'center',
             }}>
 
-                {products.length > 0 ? (
-                    <Box sx={{
-                    display: "flex",
-                    alignItems: 'center',
-                    justifyContent: filters.search !== '' ? 'flex-start' : 'center',
-                    gap: 1
-                }}>
+                {categories.length > 0 ? (
+                    <Box>
+                        {filters.search !== '' && (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                                <TextField
+                                    placeholder="Pesquise um produto..."
+                                    size="small"
+                                    value={filters.search}
+                                    onChange={(e) => setFilters({ search: e.target.value, page: 1 })}
+                                    inputRef={searchRef}
+                                    slotProps={{
+                                        input: {
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <SearchIcon fontSize="small" />
+                                                </InputAdornment>
+                                            ),
+                                        },
+                                    }}
+                                    sx={{ width: 280, '& .MuiOutlinedInput-root': { borderRadius: '999px' } }}
+                                />
+                                {!isProductLoading && (
+                                    <Typography sx={{ fontWeight: 500, fontSize: '0.95rem', color: 'text.secondary' }}>
+                                        Encontrou {meta?.total ?? 0} {meta?.total === 1 ? 'item' : 'itens'}...
+                                    </Typography>
+                                )}
+                            </Box>
+                        )}
 
-                    {filters.search !== '' && (
-                        <>
-                            <TextField
-                                placeholder="Pesquise um produto..."
-                                size="small"
-                                value={filters.search}
-                                onChange={(e) => setFilters({ search: e.target.value, page: 1 })}
-                                inputRef={searchRef}
-                                slotProps={{
-                                    input: {
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <SearchIcon fontSize="small" />
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
-                                sx={{ width: 280, '& .MuiOutlinedInput-root': { borderRadius: '999px' } }}
-                            />
+                        {filters.search === '' && !category && (
+                            <Box sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 1,
+                                overflowX: 'auto',
+                                flexWrap: 'nowrap',
+                                pb: 0.5,
+                                '&::-webkit-scrollbar': { height: 4 },
+                                '&::-webkit-scrollbar-track': { background: 'transparent' },
+                                '&::-webkit-scrollbar-thumb': { background: '#ccc', borderRadius: 4 },
+                            }}>
+                                {isCategoryLoading ? (
+                                    <Typography fontSize={14} color="text.secondary">Carregando categorias...</Typography>
+                                ) : (
+                                    <>
+                                        <Chip
+                                            label="Todos"
+                                            color={filters.category === null ? 'primary' : 'default'}
+                                            onClick={() => setFilters({ category: null, page: 1 })}
+                                        />
+                                        {categories.map((category: any) => (
+                                            <Chip
+                                                key={category.id}
+                                                label={category.name}
+                                                color={filters.category === category.id ? 'primary' : 'default'}
+                                                onClick={() => setFilters({ category: category.id, page: 1 })}
+                                            />
+                                        ))}
+                                    </>
+                                )}
+                            </Box>
+                        )}
 
-                            {!isProductLoading && (
-                                <Typography sx={{ fontWeight: 500, fontSize: '0.95rem', color: 'text.secondary' }}>
-                                    Encontrou {meta?.total ?? 0} {meta?.total === 1 ? 'item' : 'itens'}...
-                                </Typography>
-                            )}
-                        </>
-                    )}
-
-                    {filters.search === '' && !category ? (
-                        <Chip
-                            label="Todos"
-                            color={filters.category === null ? 'primary' : 'default'}
-                            onClick={() => setFilters({ category: null, page: 1 })}
-                        /> ) : ''}
-                    
-                    {isCategoryLoading ? 'Carregando categorias': ''}
-
-                    {filters.search === ''&& !category && categories.map((category: any) => (
-                        <Chip
-                            key={category.id}
-                            label={category.name}
-                            color={filters.category === category.id ? 'primary' : 'default'}
-                            onClick={() => setFilters({ category: category.id, page: 1 })}
-                        />
-                    ))}
-
-                    {category && 'Produtos relacionados a essa categoria'}
-
+                        {category && (
+                            <Typography fontSize={14} color="text.secondary">
+                                Produtos relacionados a essa categoria
+                            </Typography>
+                        )}
                     </Box>
-                ): ( <WithoutProducts></WithoutProducts>)}
+                ):''}
 
+                {products.length > 0 ? (
+                    <Box sx={{ flexGrow: 1, marginTop: 2 }}>
+                        <Grid container spacing={2}>
 
+                            {isProductLoading
+                                ? [...Array(6).keys()].map((i) => (
+                                    <Grid key={i} size={4}>
+                                        <Skeleton variant="rounded" height={280} />
+                                    </Grid>
+                                ))
+                                : products.map((product: any) => (
+                                    <Product product={product} />
+                                ))
+                            }
 
-                <Box sx={{ flexGrow: 1, marginTop: 2 }}>
-                    <Grid container spacing={2}>
+                        </Grid>
+                    </Box>
+                ): ''}
 
-                        {isProductLoading
-                            ? [...Array(6).keys()].map((i) => (
-                                <Grid key={i} size={4}>
-                                    <Skeleton variant="rounded" height={280} />
-                                </Grid>
-                            ))
-                            : products.map((product: any) => (
-                                <Product product={product} />
-                            ))
-                        }
-
-                    </Grid>
-                </Box>
+                <WithoutProducts></WithoutProducts>
 
             </Box>
 

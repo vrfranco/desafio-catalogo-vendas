@@ -2,10 +2,14 @@ import { Box, InputAdornment, TextField, Typography } from "@mui/material";
 import SearchIcon from '@mui/icons-material/Search'
 import { useEffect, useRef } from "react";
 import useProductStore from "../store/productStore";
+import { useProducts } from "../hooks/useProducts";
 
 export function Introduction() {
+    const { data } = useProducts()
     const { filters, setFilters } = useProductStore()
     const searchRef = useRef<HTMLInputElement>(null)
+
+    const products = data?.data ?? []
 
     useEffect(() => {
         
@@ -15,7 +19,7 @@ export function Introduction() {
 
     }, [filters.search])
 
-    if (filters.search !== '') return null
+    if (filters.search !== '' && products?.length>=0) return null
 
     return (
         <Box

@@ -12,12 +12,14 @@ export default function Product() {
   const product = data?.data
 
   useEffect(() => {
-
-    if (error) {
-      navigate('/404');
-    }
-
+    if (error) navigate('/404')
   }, [error])
+
+  useEffect(() => {
+    if (product?.name) {
+      document.title = `${product.name} — Catálogo de Produtos`
+    }
+  }, [product?.name])
 
   return (
     <>
@@ -46,7 +48,7 @@ export default function Product() {
               Voltar para a Página Inicial
             </Link>
             <Typography sx={{ color: 'text.primary', fontSize: '.7rem' }}>
-              {isLoading ? <Skeleton width={80} /> : product?.name}
+              {isLoading ? <Skeleton width={80} /> : product?.category.name}
             </Typography>
           </Breadcrumbs>
 
