@@ -6,6 +6,11 @@
 
 - [Docker](https://www.docker.com/) e [Docker Compose](https://docs.docker.com/compose/) instalados
 
+## Screenshots
+
+<img width="997" height="804" alt="image" src="https://github.com/user-attachments/assets/bec6b958-ce2d-4c40-b99c-3eb6ac0cc357" />
+
+
 ### Passos
 
 1. Clone o repositório e acesse a pasta do projeto:
