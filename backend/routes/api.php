@@ -36,12 +36,8 @@ Route::name('api.categories.')->controller(CategoriesController::class)->group(f
     });
 });
 
-// Apenas para testes
-Route::get('importar', function() {
-    Artisan::call('db:seed', [
-        '--class' => 'CategorySeeder'
-    ]);
-    Artisan::call('db:seed', [
-        '--class' => 'ProductSeeder'
-    ]);
+Route::post('importar', function() {
+    Artisan::call('db:seed', ['--class' => 'CategorySeeder']);
+    Artisan::call('db:seed', ['--class' => 'ProductSeeder']);
+    return response()->json(['message' => 'Importação concluída com sucesso.']);
 })->middleware('auth:sanctum');
