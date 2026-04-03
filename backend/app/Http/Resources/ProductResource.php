@@ -11,10 +11,9 @@ class ProductResource extends BaseResource
         return [
             'id'          => (int) $this->id,
             'name'        => $this->name,
-            'description' => $this->description,
             'price'       => (float) $this->price,
             'image_url'   => $this->image_url,
-            'category_id' => $this->category_id ? (int) $this->category_id : null,
+            'category'   => $this->category,
         ];
     }
 }

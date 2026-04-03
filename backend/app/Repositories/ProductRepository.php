@@ -18,7 +18,7 @@ class ProductRepository implements ProductRepositoryInterface
             ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%")
                 ->orWhere('description', 'like', "%{$search}%"))
             ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
-            ->orderBy('name', $order)
+            ->orderBy('created_at', $order)
             ->paginate($perPage);
     }
 

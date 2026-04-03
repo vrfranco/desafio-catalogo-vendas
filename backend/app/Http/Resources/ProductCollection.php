@@ -12,18 +12,17 @@ class ProductCollection extends BaseCollection
     {
         return [
             'data' => $this->collection,
+            'meta' => [
+                'total'        => (int) $this->total(),
+                'per_page'     => (int) $this->perPage(),
+                'current_page' => (int) $this->currentPage(),
+                'last_page'    => (int) $this->lastPage(),
+            ],
         ];
     }
 
-    public function with(Request $request): array
+    public function paginationInformation(Request $request, array $paginated, array $default): array
     {
-        return [
-            'meta' => [
-                'total'        => $this->total(),
-                'per_page'     => $this->perPage(),
-                'current_page' => $this->currentPage(),
-                'last_page'    => $this->lastPage(),
-            ],
-        ];
+        return [];
     }
 }

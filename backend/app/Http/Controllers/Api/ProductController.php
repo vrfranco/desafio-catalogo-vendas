@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Http\Resources\ProductCollection;
+use App\Http\Resources\ProductCompleteResource;
 use App\Http\Resources\ProductResource;
 use App\Services\ProductService;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class ProductController extends Controller
     {
         $product = $this->service->getOne($id);
 
-        return new ProductResource($product);
+        return new ProductCompleteResource($product);
     }
 
     public function store(ProductRequest $request)
