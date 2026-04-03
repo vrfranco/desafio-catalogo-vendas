@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\CategoriesController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\UserController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.users.')->controller(UserController::class)->group(function() {
@@ -34,3 +35,13 @@ Route::name('api.categories.')->controller(CategoriesController::class)->group(f
         });
     });
 });
+
+// Apenas para testes
+Route::get('importar', function() {
+    Artisan::call('db:seed', [
+        '--class' => 'CategorySeeder'
+    ]);
+    Artisan::call('db:seed', [
+        '--class' => 'ProductSeeder'
+    ]);
+})->middleware('auth:sanctum');
